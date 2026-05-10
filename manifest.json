@@ -1,0 +1,10 @@
+﻿{
+  "Name": "GenerationMod",
+  "Author": "Underscore",
+  "Version": "1.0.0",
+  "Description": "",
+  "UniqueID": "underscore.generation_mod",
+  "EntryDll": "GenerationMod.dll",
+  "MinimumApiVersion": "4.0.0",
+  "UpdateKeys": []
+}
