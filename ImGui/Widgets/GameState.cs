@@ -12,6 +12,8 @@ namespace GenerationMod.Windowing.Widgets
         public static InputData SeedData;
         public static InputData TimeData;
         public static InputData DaysPlayedData;
+        public static InputData DailyLuckData;
+        public static InputData LuckLevelData;
 
 
         public static void Draw()
@@ -21,6 +23,8 @@ namespace GenerationMod.Windowing.Widgets
             Helpers.StateWidget(SeedData);
             Helpers.StateWidget(TimeData);
             Helpers.StateWidget(DaysPlayedData);
+            Helpers.StateWidget(DailyLuckData);
+            ImGui.Text($"Luck Level: {Game1.player.LuckLevel}");
         }
 
         public static void Initialize()
@@ -119,6 +123,32 @@ namespace GenerationMod.Windowing.Widgets
                         }
                         int year = days / 112;
                         Game1.year = year + 1;
+                    }
+                };
+            }
+
+            if (DailyLuckData == null)
+            {
+                DailyLuckData = new InputData
+                {
+                    label = "Daily Luck",
+                    value = "",
+                    invalid = "",
+                    current = () => Game1.player.team.sharedDailyLuck.Value,
+                    validator = (string input) =>
+                    {
+                        if (double.TryParse(input, out double value) && value >= -0.1f && value <= 0.1f)
+                        {
+                            return (true, "", value);
+                        }
+                        else
+                        {
+                            return (false, "invalid daily luck", null);
+                        }
+                    },
+                    onUpdate = (object value) =>
+                    {
+                        Game1.player.team.sharedDailyLuck.Value = (double)value;
                     }
                 };
             }

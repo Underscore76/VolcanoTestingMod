@@ -29,6 +29,39 @@ namespace GenerationMod.Windowing.Widgets
                 Game1.warpFarmer("IslandNorth", 39, 21, 1);
                 ErrorMessage = "";
             }
+            if (ImGui.Button("Apply Buffs"))
+            {
+                string[] buffsToApply = new string[]
+                {
+                    "20",
+                    "21",
+                    "22",
+                    "24",
+                    "28",
+                    "statue_of_blessings_0",
+                    "statue_of_blessings_1",
+                    "statue_of_blessings_2",
+                    "statue_of_blessings_5",
+                };
+                foreach (string buffId in buffsToApply)
+                {
+                    Buff buff = new Buff(buffId, null, null, -2);
+                    Game1.player.applyBuff(buff);
+                }
+                // mrc
+                var item = ItemRegistry.Create("279", 1);
+                Game1.player.itemToEat = item;
+                Game1.player.isEating = true;
+                Game1.player.mostRecentlyGrabbedItem = item;
+                Game1.player.doneEating();
+                //coffee
+                item = ItemRegistry.Create("253", 1);
+                Game1.player.itemToEat = item;
+                Game1.player.isEating = true;
+                Game1.player.mostRecentlyGrabbedItem = item;
+                Game1.player.doneEating();
+            }
+
             if (ImGui.Button("Screenshot"))
             {
                 ImGuiWindow.AddBeforeUpdateAction(() =>
@@ -48,7 +81,8 @@ namespace GenerationMod.Windowing.Widgets
             ImGui.SeparatorText("State");
             if (Game1.currentLocation is VolcanoDungeon volcano)
             {
-                ImGui.Text($"Current Level: {volcano.level.Value}");
+                ImGui.Text($"Level: {volcano.level.Value}");
+                ImGui.Text($"Layout: {volcano.layoutIndex.Value}");
                 ImGui.Text($"Gen Seed: {volcano.generationSeed.Value}");
                 ImGui.SameLine();
                 if (ImGui.Button("Copy"))
