@@ -1,5 +1,6 @@
 using System.Linq;
 using ImGuiNET;
+using Netcode;
 using StardewValley;
 using StardewValley.Locations;
 using StardewValley.Monsters;
@@ -7,7 +8,14 @@ namespace GenerationMod.Windowing.Widgets
 {
     public class Volcano
     {
+        public static string[] IgnoreMonsters = new string[]
+        {
+            "Lava Lurk",
+            "Hot Head",
+            "Tiger Slime"
+        };
         public static string ErrorMessage = "";
+        public static bool ToggleShortcut = false;
         public static void Draw()
         {
             ImGui.SeparatorText("Volcano");
@@ -74,9 +82,37 @@ namespace GenerationMod.Windowing.Widgets
                 });
                 ErrorMessage = "";
             }
+            if (ImGui.Checkbox("Toggle Shortcut", ref ToggleShortcut))
+            {
+                if (ToggleShortcut)
+                {
+                    Game1.MasterPlayer.mailReceived.Add("volcanoShortcutUnlocked");
+                }
+                else
+                {
+                    Game1.MasterPlayer.RemoveMail("volcanoShortcutUnlocked");
+                }
+            }
             if (!string.IsNullOrEmpty(ErrorMessage))
             {
                 ImGui.Text(ErrorMessage);
+            }
+            if (ImGui.CollapsingHeader("Generation Seeds"))
+            {
+                ImGui.BeginTable("Seeds", 2, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg);
+                ImGui.TableSetupColumn("Level", ImGuiTableColumnFlags.WidthStretch);
+                ImGui.TableSetupColumn("Seed", ImGuiTableColumnFlags.WidthStretch);
+                ImGui.TableHeadersRow();
+                for (int level = 1; level <= 9; level++)
+                {
+                    int seed = Utility.CreateRandomSeed(Game1.stats.DaysPlayed * (level + 1), level * 5152, Game1.uniqueIDForThisGame / 2);
+                    ImGui.TableNextRow();
+                    ImGui.TableSetColumnIndex(0);
+                    ImGui.Text($"Level {level}");
+                    ImGui.TableSetColumnIndex(1);
+                    ImGui.Text($"{seed}");
+                }
+                ImGui.EndTable();
             }
             ImGui.SeparatorText("State");
             if (Game1.currentLocation is VolcanoDungeon volcano)
@@ -89,8 +125,49 @@ namespace GenerationMod.Windowing.Widgets
                 {
                     ImGui.SetClipboardText(volcano.generationSeed.Value.ToString());
                 }
-                ImGui.Text($"Total Monsters: {volcano.characters.OfType<Monster>().Count()}");
+                ImGui.SeparatorText($"Total Monsters: {volcano.characters.OfType<Monster>().Count((m) => !IgnoreMonsters.Contains(m.Name))}");
                 ImGui.Text($"- Sprites: {volcano.characters.OfType<Bat>().Count()}");
+                ImGui.BeginTable("Enemies", 3, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg);
+                ImGui.TableSetupColumn("Name", ImGuiTableColumnFlags.WidthStretch);
+                ImGui.TableSetupColumn("X", ImGuiTableColumnFlags.WidthStretch);
+                ImGui.TableSetupColumn("Y", ImGuiTableColumnFlags.WidthStretch);
+                ImGui.TableHeadersRow();
+                for (int i = 0; i < volcano.characters.Count; i++)
+                {
+                    var character = volcano.characters[i];
+                    if (character is Monster monster && !IgnoreMonsters.Contains(monster.Name))
+                    {
+                        ImGui.TableNextRow();
+                        ImGui.TableSetColumnIndex(0);
+                        ImGui.Text(monster.Name);
+                        ImGui.TableSetColumnIndex(1);
+                        ImGui.Text($"{monster.Tile.X}");
+                        ImGui.TableSetColumnIndex(2);
+                        ImGui.Text($"{monster.Tile.Y}");
+                    }
+                }
+                ImGui.EndTable();
+
+                ImGui.SeparatorText("Barrels");
+                ImGui.BeginTable("Barrels", 3, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg);
+                ImGui.TableSetupColumn("X", ImGuiTableColumnFlags.WidthStretch);
+                ImGui.TableSetupColumn("Y", ImGuiTableColumnFlags.WidthStretch);
+                ImGui.TableSetupColumn("Type", ImGuiTableColumnFlags.WidthStretch);
+                ImGui.TableHeadersRow();
+                foreach (var kvp in volcano.Objects.Pairs)
+                {
+                    if (kvp.Value.Name.ToLower().Contains("barrel"))
+                    {
+                        ImGui.TableNextRow();
+                        ImGui.TableSetColumnIndex(0);
+                        ImGui.Text($"{kvp.Key.X}");
+                        ImGui.TableSetColumnIndex(1);
+                        ImGui.Text($"{kvp.Key.Y}");
+                        ImGui.TableSetColumnIndex(2);
+                        ImGui.Text(kvp.Value.Name);
+                    }
+                }
+                ImGui.EndTable();
             }
         }
     }

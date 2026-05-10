@@ -45,8 +45,10 @@ namespace GenerationMod.Windowing
 
         public void Draw(SpriteBatch spriteBatch)
         {
-            BeforeLayout();
-            Layout();
+            if (BeforeLayout())
+            {
+                Layout();
+            }
             AfterLayout(spriteBatch);
 
             if (IsMouseOver)
@@ -66,7 +68,7 @@ namespace GenerationMod.Windowing
             Volcano.Draw();
         }
 
-        public void BeforeLayout()
+        public bool BeforeLayout()
         {
             GuiRenderer.BeforeLayout(Game1.currentGameTime);
 
@@ -75,7 +77,7 @@ namespace GenerationMod.Windowing
             ImGui.SetNextWindowBgAlpha(0.9f);
             ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 5.0f);
             ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 3.0f);
-            ImGui.Begin("Generation Mod");
+            return ImGui.Begin("Generation Mod");
         }
 
         public void AfterLayout(SpriteBatch spriteBatch)
