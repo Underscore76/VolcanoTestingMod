@@ -82,6 +82,21 @@ namespace GenerationMod.Windowing.Widgets
                 });
                 ErrorMessage = "";
             }
+            if (ImGui.Button("Generate floors"))
+            {
+                if (Game1.currentLocation is VolcanoDungeon)
+                {
+                    ErrorMessage = "Not in volcano, cannot generate floors.";
+                }
+                else
+                {
+                    ErrorMessage = "";
+                    for (int i = 9; i > 0; i--)
+                    {
+                        VolcanoDungeon.GetLevel($"VolcanoDungeon{i}");
+                    }
+                }
+            }
             if (ImGui.Checkbox("Toggle Shortcut", ref ToggleShortcut))
             {
                 if (ToggleShortcut)
